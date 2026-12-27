@@ -17,4 +17,15 @@
 
 Settings → Pages → Deploy from a branch → เลือก `main` และ `/ (root)` → Save
 
-เวลาคิวเป็นค่าประมาณ ไม่ใช่คิวสด ข้อมูลแผนที่ © OpenStreetMap contributors
+เวลาคิวเป็นค่าประมาณ ไม่ใช่คิวสด
+
+## เครดิตและลิขสิทธิ์
+
+เว็บแฟนเมดสำหรับวางแผนส่วนตัว ไม่ได้ทำเพื่อการค้า ไม่เกี่ยวข้องและไม่ได้รับการรับรองจาก Universal Studios Japan, Disney หรือ Oriental Land ชื่อสวน เครื่องเล่น ตัวละคร และเครื่องหมายการค้าเป็นของเจ้าของแต่ละราย
+
+- แผนที่: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) ข้อมูลแผนที่ใน `usj/data.js` และ `disney/data.js` ใช้ภายใต้ [ODbL](https://opendatacommons.org/licenses/odbl/)
+- สถิติคิว: [Powered by Queue-Times.com](https://queue-times.com/)
+- คิวในแผน PDF ของ USJ: usjreal.asumirai.info
+- โมเดล 3 มิติ: [three.js](https://threejs.org/) (MIT)
+- ฟอนต์: Anuphan และ Mitr จาก Google Fonts (SIL OFL)
+- แหล่งข้อมูลอื่น เช่น คะแนนโหวต ราคา และส่วนสูง ระบุไว้ในหน้าของแต่ละสวน
