@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>เดินเที่ยวโตเกียวดิสนีย์แลนด์</title>
+<meta name="claude:search" content="โมเดล 3 มิติของ Tokyo Disneyland จากผัง OpenStreetMap สำหรับวางแผนเที่ยวและเดินเสมือนจริง มีตัววางแผนลำดับเครื่องเล่น เวลารอ Disney Premier Access วันปิดซ่อม รอบโชว์ กระดานคิว และมินิเกม 39 เครื่องเล่น">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+<section id="stage" aria-label="แผนที่ 3 มิติ">
+  <div id="labels"></div>
+  <p id="load">กำลังสร้างสวนจากผังจริง อาจใช้เวลา 5–20 วินาที</p>
+  <div id="views"><button id="walkCar" class="pri">เดินจากที่จอดรถ</button><button id="walkGate">เริ่มที่ประตู</button><span class="gap"></span><button id="tiltB">มุมเฉียง</button><button id="topB">มุมบน</button><button id="heatB" aria-pressed="true">สีตามคิว</button></div>
+  <div id="timebar"><button id="playDay" aria-pressed="false">เล่นแผนทั้งวัน</button><label for="when"><b id="whenT">09:00</b></label><input id="when" type="range" min="480" max="1320" step="5" aria-label="เวลาในสวน"><span id="sky"></span></div>
+  <div id="hud" hidden>
+    <div id="goalBox"><span id="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 2 20 21 12 16.5 4 21z" fill="currentColor"/></svg></span><div><b id="goal"></b><small id="goalSub"></small></div><button id="goalB" aria-label="เปลี่ยนที่หมาย">เปลี่ยน</button></div>
+    <canvas id="mini" width="300" height="300" aria-label="แผนที่ย่อ"></canvas>
+    <p id="tip"></p>
+    <div id="here" hidden><button id="hereClose" aria-label="ปิด">×</button><b id="hereName"></b><small id="hereSub"></small><div id="hereBtns"></div></div>
+    <div id="joy" aria-hidden="true"><div id="knob"></div></div>
+    <div id="acts"><button id="autoB" aria-pressed="false">เดินให้</button><button id="runB" aria-pressed="false">วิ่ง</button><button id="jumpB">กระโดด</button><button id="waveB">โบกมือ</button><button id="eyeB" aria-pressed="false">มุมสายตา</button><button id="realB" aria-pressed="false">ความเร็วจริง</button><button id="leave">กลับแผนที่</button></div>
+  </div>
+</section>
+<section id="panel">
+  <header><nav id="hub" aria-label="เปลี่ยนสถานที่"><a href="../index.html">← เลือกสถานที่</a><a href="plan.pdf">แผน PDF</a></nav><h1>เดินเที่ยวโตเกียวดิสนีย์แลนด์</h1><p>วางแผนหนึ่งวัน แล้วลองเดินจริงในผังขนาดจริง</p></header>
+  <nav id="tabs" role="tablist"><button role="tab" id="tab-plan" aria-controls="p-plan" aria-selected="true">แผนวันนี้</button><button role="tab" id="tab-pass" aria-controls="p-pass" aria-selected="false" tabindex="-1">Fast track</button><button role="tab" id="tab-queue" aria-controls="p-queue" aria-selected="false">กระดานคิว</button><button role="tab" id="tab-facts" aria-controls="p-facts" aria-selected="false">ข้อมูล</button></nav>
+  <div id="p-plan" role="tabpanel" aria-labelledby="tab-plan">
+    <form id="form" onsubmit="return false">
+      <div class="row"><label>วันที่ไป<input type="date" id="date" min="2026-12-24" max="2027-12-31"></label><label>คนที่เตี้ยที่สุดในกลุ่ม (ซม.)<input type="number" id="cm" min="60" max="220" inputmode="numeric"></label></div>
+      <p id="dayInfo" class="note"></p>
+      <div class="row"><label>เวลาเข้า<select id="start"></select></label><label>เวลาออก<select id="end"></select></label></div>
+      <fieldset class="seg"><legend>คนในสวน</legend><div id="crowd"></div></fieldset>
+      <fieldset class="seg"><legend>จัดลำดับแบบ</legend><div id="mode"></div></fieldset>
+    </form>
+    <h2>เลือกเครื่องเล่น <small id="count"></small></h2>
+    <div id="picks"></div>
+    <details id="showBox"><summary>พาเหรด โชว์ และมื้ออาหาร <small id="evCount"></small></summary><div id="shows"></div><div class="row"><label>ร้านอาหาร<select id="food"></select></label><label>เวลากิน<select id="foodAt"></select></label></div></details>
+    <h2>เส้นทางของวัน</h2>
+    <p id="sum"></p>
+    <div class="tools"><button id="undo">เลิกทำ</button><button id="cut">ตัดที่ไม่ทัน</button><button id="copy">คัดลอกแผน</button><button id="clear">ล้าง</button></div>
+    <ol id="steps"></ol>
+    <p id="msg" role="status"></p>
+  </div>
+  <div id="p-pass" role="tabpanel" aria-labelledby="tab-pass" hidden></div>
+  <div id="p-queue" role="tabpanel" aria-labelledby="tab-queue" hidden></div>
+  <div id="p-facts" role="tabpanel" aria-labelledby="tab-facts" hidden></div>
+</section>
+</main>
+<dialog id="info" aria-labelledby="iName"></dialog>
+<dialog id="goto" aria-labelledby="gName"></dialog>
+<dialog id="game" aria-labelledby="gmName"><header><div><b id="gmName"></b><small id="gmHow"></small></div><button id="gmClose">ออก</button></header><canvas id="gmC"></canvas><div id="gmBar"><i></i></div><div id="gmPad"></div><div id="gmEnd" hidden></div></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="data.js"></script><script src="info.js"></script><script src="core.js"></script><script src="grid.js"></script><script src="world.js"></script><script src="park.js"></script><script src="games.js"></script><script src="app.js"></script>
+</body>
+</html>

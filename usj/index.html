@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<title>วางแผนเดินยูนิเวอร์แซล</title>
+<meta name="claude:search" content="Interactive 3D model of Universal Studios Japan in Osaka with a walking route planner, in Thai. Pick rides, set crowd level, height, start time and Nintendo entry time; it orders the stops, estimates queues and walking and suggests where to go next. Walk mode steers a character from the car park to the gate and around the park, with jumping and simulated queues. A ranked board lists waits by year with rider limits. Each ride has a summary, score and small playable version. Also: theme park map, itinerary planner, USJ day plan from Nagoya.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=Anuphan:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#8fd6f2,#123a5c);--bg:light-dark(#ffffff,#0e2438);--soft:light-dark(#e6f5fb,#183650);--ink:light-dark(#10283a,#eef7fc);--mute:light-dark(#486274,#a9c3d3);--line:light-dark(#c4dde8,#2c4c66);--red:light-dark(#d3202f,#ff6b70);--onred:light-dark(#fff,#2a0508);--blue:light-dark(#0b5c94,#8bd2f7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Anuphan,"Noto Sans Thai",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Mitr,Anuphan,sans-serif;font-weight:600;line-height:1.2;margin:0}
+h1{font-size:clamp(26px,3.4vw,36px)}h2{font-size:21px}h3{font-size:16px;font-weight:500}
+p{margin:0}a{color:var(--blue)}
+header{background:var(--sky);padding:16px max(16px,2vw) 14px}
+header p{max-width:75ch}
+main{display:grid;grid-template-columns:minmax(0,1fr)}
+#model{position:relative;height:58vh;min-height:380px;background:var(--sky);overflow:hidden}
+#model canvas{display:block;position:absolute;inset:0;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#labels button{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:5px;border:0;background:none;padding:0;font:500 13px/1.2 Anuphan,sans-serif;color:#10283a;cursor:pointer;white-space:nowrap}
+#labels i{font-style:normal;display:grid;place-items:center;flex:none;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--z);font:600 14px/1 Mitr,sans-serif}
+#labels .on i{width:28px;height:28px;background:#d3202f;border:2px solid #fff;color:#fff}
+#labels span{background:#fff;border-radius:5px;padding:3px 6px}
+#labels .gate{z-index:2}#labels .gate span{background:#0b5c94;color:#fff;font-weight:700}#labels .gate i{width:22px;height:22px;border:5px solid #0b5c94}#labels .flip{flex-direction:row-reverse}
+#labels .closed{opacity:.75}
+.tools{position:absolute;right:12px;top:12px;display:grid;gap:6px}
+.play{position:absolute;left:12px;bottom:12px;right:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#say{background:#fff;color:#10283a;border-radius:8px;padding:8px 12px;font-weight:500}
+#say:empty{display:none}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+.b{min-height:44px;min-width:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:6px 14px;cursor:pointer;font-weight:500}
+.b:hover{border-color:var(--blue)}.b:disabled{opacity:.4;cursor:default}
+.red{background:var(--red);border-color:var(--red);color:var(--onred);font-weight:700}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#side{padding:18px max(16px,2vw) 28px;display:grid;gap:22px;align-content:start}
+.sum{display:flex;flex-wrap:wrap;gap:6px 26px}.sum div{font-size:14px;color:var(--mute)}.sum b{display:block;font:600 27px/1.15 Mitr,sans-serif;color:var(--ink)}
+.warn{color:var(--red);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+ol{list-style:none;margin:12px 0 0;padding:0}
+#plan li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+#plan time{font:500 16px/1.5 Mitr,sans-serif;color:var(--blue)}
+#plan small,.near small{display:block;font-size:14px;color:var(--mute)}
+#plan .late time,#plan .late strong{color:var(--red)}
+#plan .rest{background:var(--soft);margin-inline:-8px;padding-inline:8px}
+.mini{display:flex}.mini button{width:44px;height:44px;border:0;background:none;border-radius:8px;cursor:pointer;display:grid;place-items:center}.mini button:hover{background:var(--soft)}.mini button:disabled{opacity:.25}
+.mini svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.near button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px 0;cursor:pointer;align-items:center}
+.near button:hover strong{color:var(--blue)}.near em{font:600 20px/1 Mitr,sans-serif;font-style:normal}
+#hud{position:absolute;inset:0;pointer-events:none;color:#10283a}#hud[hidden],#here[hidden]{display:none}#hud button{pointer-events:auto}
+.goal{position:absolute;left:12px;top:12px;display:flex;gap:10px;align-items:center;background:#fff;border-radius:8px;padding:8px 14px 8px 10px;max-width:calc(100% - 158px)}.goal svg{width:34px;height:34px;flex:none;fill:#d3202f}.goal strong,.goal small{display:block;line-height:1.3}.goal small{font-size:14px;color:#486274}
+#model #mini{position:absolute;inset:12px 12px auto auto;width:122px;height:122px;border-radius:50%;border:4px solid #fff;background:#a9d48a}
+.acts{position:absolute;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;max-width:calc(100% - 24px)}.acts .b{background:#fff;color:#10283a;border-color:#fff}.acts .b[aria-pressed=true]{background:#0b5c94;color:#fff}
+#here{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);width:min(330px,calc(100% - 24px));background:#fff;border-radius:10px;padding:14px 16px;text-align:center;pointer-events:auto}#here p{font-size:15px;color:#486274;margin:2px 0 10px}#here .red{background:#d3202f;border-color:#d3202f;color:#fff}
+#stick{position:absolute;left:18px;bottom:124px;width:124px;height:124px;border-radius:50%;background:#ffffff80;border:2px solid #fff;pointer-events:auto;touch-action:none;display:none}#stick i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#0b5c94}
+#tip{position:absolute;left:12px;bottom:18px;background:#fff;border-radius:8px;padding:6px 12px;font-size:14px}
+#labels span b{margin-left:6px;color:#fff;border-radius:4px;padding:1px 5px;font-weight:700}#labels .on i{flex:none}
+.when{position:absolute;left:12px;top:12px;display:flex;gap:10px;align-items:center;background:#fff;color:#10283a;border-radius:8px;padding:4px 12px 4px 4px;font-size:14px}.when .b{background:#fff;color:#10283a}.when .b[aria-pressed=true]{background:#0b5c94;color:#fff;border-color:#0b5c94}.when label{display:grid}.when input{width:130px;height:22px;accent-color:#d3202f;margin:0}
+.walking .when{display:none}
+#here .row{justify-content:center}#here .b{background:#fff;color:#10283a}#here .red{background:#d3202f;color:#fff}
+#pick label[class]{grid-template-columns:24px minmax(0,1fr) auto}#pick .b{font-size:14px;padding:4px 10px;align-self:center}
+#ride{position:absolute;inset:0;pointer-events:none;color:#10283a}#ride[hidden],#rideEnd[hidden],#rideRing[hidden],#rideDot[hidden],#songs[hidden]{display:none}#ride button{pointer-events:auto}#ride .b{background:#fff;color:#10283a;border-color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}#ride .red{background:#d3202f;color:#fff;border-color:#d3202f}#songs .b[aria-pressed=true]{background:#0b5c94;color:#fff}
+.rtop{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:10px}.rtop>div{background:#fff;border-radius:8px;padding:7px 14px}.rtop strong,.rtop small{display:block;line-height:1.3}.rtop small{font-size:14px;color:#486274;min-height:18px}.pt{text-align:right;flex:none}.pt b{font:600 24px/1.1 Mitr,sans-serif}
+.prog{position:absolute;left:0;right:0;top:0;height:5px;background:#ffffff66}.prog i{display:block;height:100%;background:#d3202f}
+#rideMsg{position:absolute;left:0;right:0;top:24%;text-align:center;font:600 clamp(24px,4vw,38px)/1.2 Mitr,sans-serif;color:#fff;text-shadow:0 2px 0 #10283a,0 0 10px #10283a}
+#rideHint{position:absolute;left:50%;bottom:140px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);background:#fff;border-radius:8px;padding:8px 14px;font-weight:500;text-align:center}#rideHint:empty{display:none}
+#rideDot{position:absolute;left:50%;top:58%;width:84px;height:84px;margin:-42px;border:3px solid #fff;border-radius:50%;background:#ffffff40}#rideRing{position:absolute;left:50%;top:58%;width:84px;height:84px;margin:-42px;border:7px solid #ffe36a;border-radius:50%}#rideFlash{position:absolute;inset:0;background:#fff;opacity:0}
+#songs{position:absolute;left:12px;right:12px;bottom:78px;justify-content:center}.ract{position:absolute;left:12px;right:12px;bottom:14px;display:flex;gap:8px;justify-content:flex-end}.ract .red{min-width:120px;min-height:52px}
+#rideEnd{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:12px;padding:22px;text-align:center;width:min(360px,calc(100% - 24px));pointer-events:auto}#rideEnd>b{display:block;font:600 38px/1.3 Mitr,sans-serif;color:#d3202f}#rideEnd p{margin-bottom:14px}#rideEnd .row{justify-content:center}#rideEnd .b{border-color:#c4dde8}
+dialog{border:0;border-radius:14px;padding:22px;width:min(460px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0c2233a8}dialog h2{font-size:25px;margin:2px 0 8px}dialog small{font-size:14px;color:var(--mute)}
+.sc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin:16px 0}.sc>b{font:600 50px/1 Mitr,sans-serif;color:var(--red)}.sc .bar{height:9px;background:var(--soft);border-radius:5px;margin:4px 0;overflow:hidden}.sc .bar i{display:block;height:100%;background:var(--red)}
+#info dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:7px 16px;margin:0 0 16px}#info dt{color:var(--mute)}#info dd{margin:0;font-weight:700}#info dd.tag{background:#fff;border-radius:5px;padding:0 6px;margin-left:-6px;justify-self:start}
+#boardBand{padding:24px max(12px,2vw)}.play a.b{display:inline-flex;align-items:center;text-decoration:none}
+#iLim{margin:4px 0;padding-left:20px}#iHoursT,#iHist{margin-top:16px}#iHist summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer;text-decoration:underline}#iHist table{width:100%;border-collapse:collapse;margin-bottom:12px;font-size:15px}#iHist th,#iHist td{text-align:right;padding:4px 0;border-bottom:1px solid var(--line)}#iHist th:first-child,#iHist td:first-child{text-align:left}#iHist p{font-size:14px;color:var(--mute);margin-bottom:12px}
+#iHours{display:flex;gap:8px;align-items:flex-end;margin:8px 0 18px}#iHours div{flex:1;text-align:center;font-size:13px}#iHours i{display:block;border-radius:4px 4px 0 0}#iHours b,#iHours span{display:block}
+.walking{overflow:hidden}.walking #model{position:fixed;inset:0;height:100%;min-height:0;z-index:20}.walking #labels,.walking .tools,.walking .play{display:none}
+@media(pointer:coarse),(max-width:700px){#stick{display:block}#tip{display:none}#here{top:150px;bottom:auto}}
+@media(max-width:700px){.acts{gap:6px}.acts .b{padding:6px 9px;font-size:15px}}
+@media(max-width:374px){#stick{bottom:176px}}
+@media(max-width:900px){.when{top:68px}}
+@media(min-width:901px) and (max-width:1400px){#tip{bottom:70px}#here{bottom:122px}}
+@media(max-width:700px){html:not(.walking) #model{height:min(78vh,600px)}}
+.set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.set label{font-size:14px;color:var(--mute);display:grid;gap:3px;align-content:end}
+.set input,.set select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:6px 10px}
+.band{background:var(--soft);padding:28px max(16px,2vw)}.in{max-width:1240px;margin:auto}
+#pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:20px 28px;margin-top:16px}
+#pick h3{display:flex;gap:8px;align-items:center;margin-bottom:4px}#pick h3 i{width:14px;height:14px;border-radius:4px}
+#pick label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;padding:8px 0;min-height:44px;border-top:1px solid var(--line);cursor:pointer}
+#pick input{width:20px;height:20px;margin:2px 0;accent-color:var(--red)}#pick small{display:block;font-size:14px;color:var(--mute)}#pick .no{opacity:.6;cursor:default}
+.trip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:18px;margin-top:16px}
+.trip b{display:block;font:600 27px/1.2 Mitr,sans-serif}
+.notes{display:grid;gap:8px;font-size:15px;max-width:80ch;padding-block:28px}
+.tools{display:flex;left:12px;justify-content:flex-end}@media(max-width:600px){.tools .b{padding-inline:9px}}
+@media(min-width:1000px){main{grid-template-columns:minmax(0,1fr) 410px}#model{height:calc(100vh - 116px);min-height:560px;position:sticky;top:0}#side{max-height:max(560px,calc(100vh - 116px));overflow:auto}}
+#passes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}.xp{border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:6px;font-size:15px}.xp.on{border:2px solid var(--red);padding:13px}.xh strong{display:block;font-size:17px}.xh b{font:600 21px/1.3 Mitr,sans-serif;color:var(--red)}.xs{font-weight:700}.xp .b{margin-top:auto}.xp .b[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.xt{font-size:18px;margin:24px 0 10px}.xn{font-size:14px;color:var(--mute);margin:10px 0 0;max-width:80ch}ul.xn{padding-left:20px}.xw{overflow-x:auto}.xtab{border-collapse:collapse;width:100%;font-size:15px}.xtab th,.xtab td{text-align:left;vertical-align:top;padding:8px 12px 8px 0;border-bottom:1px solid var(--line)}.xtab th{font-weight:500;color:var(--mute)}.xtab small{display:block;color:var(--mute);font-size:13px}#passRides{min-width:640px}.xd th{white-space:nowrap}
+@media(max-width:700px){#passRides{min-width:0}#passRides,#passRides tbody,#passRides tr,#passRides td{display:block}#passRides tr:first-child{display:none}#passRides tr{border-bottom:1px solid var(--line);padding:10px 0}#passRides td{border:0;padding:1px 0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}#passRides td:first-child{font-weight:700;font-size:16px}#passRides td small{flex-basis:100%;text-align:right}#passRides td:not(:first-child)::before{color:var(--mute)}#passRides td:nth-child(2)::before{content:'คิวปกติ เฉลี่ย / พีค'}#passRides td:nth-child(3)::before{content:'ใช้ Express'}#passRides td:nth-child(4)::before{content:'ประหยัดราว'}#passRides td:nth-child(5)::before{content:'แพ็กถูกสุดเริ่มที่'}}
+/* links back to the park chooser */
+#hub{display:flex;gap:18px;margin-bottom:4px}#hub a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:700}
+@media(min-width:1000px){header{position:relative}#hub{position:absolute;right:max(16px,2vw);top:12px;margin:0}}
+</style></head><body>
+<header><nav id="hub" aria-label="เปลี่ยนสถานที่"><a href="../index.html">← เลือกสถานที่</a><a href="plan.pdf">แผน PDF</a></nav><h1>วางแผนเดินยูนิเวอร์แซล</h1>
+<p>Universal Studios Japan อยู่ที่โอซาก้า ไม่มีสาขาในนาโกย่า โมเดลนี้จึงใช้ผังจริงที่โอซาก้า และเผื่อเวลาเดินทางจากนาโกย่าไว้ให้ด้านล่าง</p></header>
+<main>
+<section id="model" aria-label="โมเดล 3 มิติของสวนสนุก"><div id="labels"></div>
+<div class="tools"><button class="b" id="zin" aria-label="ซูมเข้า">+</button><button class="b" id="zout" aria-label="ซูมออก">−</button><button class="b" id="top">มุมบน</button><button class="b" id="tilt">มุมเอียง</button><button class="b" id="door">ไปที่ประตู</button></div>
+<div class="when"><button class="b" id="heat" aria-pressed="true">ความแน่น</button><label for="when"><span>เวลา <b id="whenT">11:00</b></span><input type="range" id="when" min="510" max="1200" step="30" value="660"></label></div>
+<div class="play"><button class="b red" id="enter">เริ่มจากที่จอดรถ</button><button class="b" id="enter2">เข้าไปเดินในสวน</button><button class="b" id="walk">เดินจำลอง</button><a class="b" href="#boardBand">บอร์ดคิว</a><a class="b" href="#passBand">Fast track</a><span id="say" role="status">กำลังโหลดโมเดล</span></div>
+<div id="hud" hidden><div class="goal"><svg id="arrow" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l13 32-13-8-13 8z"/></svg><div><strong id="goal"></strong><small id="goalSub"></small></div></div>
+<canvas id="mini" width="300" height="300" aria-label="แผนที่ย่อ"></canvas>
+<div id="here" hidden><strong id="hereName"></strong><p id="hereSub"></p><div class="row"><button class="b" id="hereInfo">ข้อมูล</button><button class="b" id="herePlay">ลองเล่น</button><button class="b red" id="hereBtn"></button></div></div>
+<div id="stick" aria-hidden="true"><i></i></div>
+<div class="acts"><button class="b" id="autoWalk" aria-pressed="false">พาเดินให้</button><button class="b" id="real" aria-pressed="false">ความเร็วจริง</button><button class="b" id="run" aria-pressed="false">วิ่ง</button><button class="b" id="jump">กระโดด</button><button class="b" id="wave">โบกมือ</button><button class="b" id="eye">มุมสายตา</button><button class="b" id="leave">กลับแผนที่</button></div>
+<p id="tip"></p></div>
+<div id="ride" hidden><div class="rtop"><div><strong id="rideName"></strong><small id="rideStat"></small></div><div class="pt"><b id="rideScore">0</b><small>คะแนน</small></div></div><div class="prog"><i id="rideBar"></i></div>
+<p id="rideMsg" role="status"></p><p id="rideHint"></p><div id="rideDot" hidden></div><div id="rideRing" hidden></div><div id="rideFlash"></div>
+<div id="songs" class="row" hidden><button class="b" data-s="0">เพลงสดใส</button><button class="b" data-s="1">เพลงร็อก</button><button class="b" data-s="2">เพลงชิล</button></div>
+<div class="ract"><button class="b" id="mute">ปิดเสียง</button><button class="b" id="rideQuit">ออก</button><button class="b red" id="rideBtn">ชูมือ</button></div>
+<div id="rideEnd" hidden><h2>จบรอบแล้ว</h2><b id="rideFinal"></b><p id="rideBest"></p><div class="row"><button class="b" id="rideAgain">เล่นอีกรอบ</button><button class="b red" id="rideDone">ออกจากเครื่องเล่น</button></div></div></div></section>
+<section id="side">
+<div><h2>แผนวันนี้</h2><div class="sum" id="sum" style="margin-top:8px"></div><p id="passLine" style="margin-top:6px"></p><p id="warn" class="warn" role="status"></p>
+<div class="row" style="margin-top:10px"><button class="b" id="auto">จัดลำดับให้ใหม่</button><button class="b" id="cut">ตัดให้ทันเวลา</button><button class="b" id="undo">ย้อนกลับ</button><button class="b" id="copy">คัดลอกแผน</button></div>
+<ol id="plan"></ol></div>
+<div class="near"><h2>จากตรงนี้ไปไหนดี</h2><p id="nearSub" style="color:var(--mute);font-size:14px;margin-bottom:8px"></p><div id="near"></div></div>
+<div><h2 style="margin-bottom:10px">ปรับเงื่อนไข</h2><div class="set">
+<label>ตอนนี้อยู่ที่<select id="from"></select></label><label>เวลาเริ่ม<input type="time" id="start"></label>
+<label>ต้องออกก่อน<input type="time" id="end"></label><label>คนเยอะแค่ไหน<select id="crowd"><option value="0.6">วันคนน้อย</option><option value="1">วันปกติ</option><option value="1.5">วันหยุด คนแน่น</option></select></label>
+<label>คนเตี้ยสุดในกลุ่ม (ซม.)<input type="number" id="cm" min="70" max="210" inputmode="numeric"></label><label>เวลาบัตรเข้าโซนนินเทนโด<input type="time" id="nin"></label>
+<label>จัดลำดับโดยเน้น<select id="mode"><option value="fast">จบเร็วที่สุด</option><option value="walk">เดินน้อยที่สุด</option><option value="manual">เรียงเอง</option></select></label><label>พักกินข้าว 45 นาที<select id="lunch"><option value="0">ไม่พัก</option><option value="690">ราว 11:30</option><option value="750">ราว 12:30</option><option value="810">ราว 13:30</option></select></label>
+</div></div></section></main>
+<dialog id="info" aria-labelledby="iName"><small id="iZone"></small><h2 id="iName"></h2><p id="iAbout"></p>
+<div class="sc"><b id="iScore"></b><div><strong>คะแนนความน่าเล่น เต็ม 100</strong><div class="bar"><i id="iBar"></i></div><small id="iSrc"></small></div></div>
+<dl><dt>คนตอนนี้</dt><dd id="iCrowd"></dd><dt>คุ้มต่อคิวไหม</dt><dd id="iWorth"></dd><dt>เวลาเล่นต่อรอบ</dt><dd id="iTime"></dd><dt>ความหวาดเสียว</dt><dd id="iThrill"></dd><dt>Express Pass</dt><dd id="iPass"></dd><dt>ส่วนสูง</dt><dd id="iTall"></dd></dl>
+<div><strong>ข้อจำกัด</strong><ul id="iLim"></ul><small>ไม่ได้มาจากเว็บทางการ ตรวจป้ายหน้าเครื่องเล่นก่อนเล่น</small></div>
+<div id="iHoursT"><strong>เวลารอโดยประมาณตลอดวัน (นาที)</strong><div id="iHours"></div></div>
+<details id="iHist"><summary>ประวัติเวลารอย้อนหลัง</summary><div id="iHistB"></div></details>
+<div class="row"><button class="b red" id="iPlay">ลองเล่นเลย</button><button class="b" id="iAdd"></button><button class="b" id="iClose">ปิด</button></div></dialog>
+<section id="boardBand"><div class="in"><div id="board"></div></div></section>
+<section id="passBand" style="padding:28px max(16px,2vw)"><div class="in"><h2>Fast track (Universal Express Pass)</h2>
+<p>ที่นี่ไม่ได้ขายแยกทีละเครื่อง ส่วนใหญ่ขายเป็นแพ็ก ใช้ได้เครื่องละครั้ง ราคาต่อคนเท่ากันทุกวัยตั้งแต่ 4 ขวบ และไม่รวมบัตรเข้าสวน ราคาขึ้นลงตามวัน</p>
+<h3 class="xt">เวลารอของแต่ละเครื่องเล่น</h3><div class="xw"><table id="passRides" class="xtab"></table></div>
+<p class="xn">* ไม่พบรายงานเฉพาะเครื่องนี้ ใช้ช่วงทั่วไป 5–15 นาที บางคนรอ Mario Kart ถึง 25 นาทีในวันแน่น ประหยัดราวคิดจากการรอ 10 นาที</p>
+<h3 class="xt">แพ็กที่ขาย เรียงตามเวลาที่ช่วยแผนของคุณ</h3><div id="passes"></div>
+<p class="xn">ราคาเริ่มต้นจากสองแหล่งไม่ตรงกันในบางแพ็ก จึงแสดงเป็นช่วง บางเครื่องเล่นกำหนดเวลาเข้า เครื่องเล่นในแพ็กอาจเปลี่ยนตามวัน</p>
+<h3 class="xt">ราคาช่วงปีใหม่ ที่ยังมีขายเมื่อ 18 ธ.ค. 2026</h3><div class="xw"><table id="passDates" class="xtab xd"></table></div>
+<ul class="xn"><li>ของเหลือน้อยและอาจหมดแล้ว เช็กในเว็บ USJ ก่อนซื้อบัตรเข้าสวน</li><li>ก่อนวันไปราว 1 เดือน แพ็กที่มี Mario Kart หรือ Donkey Kong ของวันแน่นเริ่มหมด ก่อนไป 1 สัปดาห์มักเหลือแต่แพ็กถูกสุด</li><li>เว็บ USJ ขายวันเดียวกันได้ถ้ายังเหลือ</li><li>งานเคานต์ดาวน์ 31 ธ.ค. หลัง 19:00 ใช้แพ็กแยก ¥13,000–21,900 และต้องมี Party Pass</li></ul>
+<p class="xn">ที่มา ตรวจเมื่อ 26 ธ.ค. 2026: <a href="https://castel.jp/p/2400">castel</a> (เครื่องเล่นในแพ็กและราคา) · <a href="https://expo2025.fun/blog/usj-express-pass-guide-2026/">expo2025.fun</a> (ราคารายวันและเวลารอเมื่อใช้บัตร) · <a href="https://www.usj.co.jp/ticket/expresspass">USJ</a> เวลารอเป็นค่าประมาณ ไม่ใช่คิวสด</p></div></section>
+<section class="band"><div class="in"><h2>เลือกเครื่องเล่น</h2><p>ติ๊กเพื่อเพิ่มในแผน กดข้อมูลหรือแตะชื่อบนโมเดลเพื่อดูเรื่องย่อ คะแนน และลองเล่น เวลารอที่แสดงเป็นค่าเฉลี่ย</p><div id="pick"></div></div></section>
+<section class="band" style="background:var(--sky)"><div class="in"><h2>ถ้าออกจากนาโกย่าเช้าวันเดียวกัน</h2><div class="trip" id="trip"></div></div></section>
+<section style="padding-inline:max(16px,2vw)"><div class="in"><div class="notes">
+<h2>ก่อนใช้แผนนี้จริง</h2>
+<p>เวลารอเป็นการประมาณ: ค่าเฉลี่ยปี 2026 จาก <a href="https://queue-times.com/en-US/parks/284/stats">Queue-Times</a> คูณความหนาแน่นที่เลือกและช่วงเวลาของวัน ไม่ใช่คิวสด ส่วนเวลารอโชว์เป็นค่าสมมติ</p>
+<p>เวลาเล่นต่อรอบมาจากหน้าเครื่องเล่นแต่ละตัวใน <a href="https://www.usj.co.jp/web/ja/jp/attractions/yoshis-adventure">เว็บ USJ</a> ตรวจเมื่อ 27 ธ.ค. 2026 ไม่รวมเวลาต่อคิว ยกเว้น Hello Kitty's Ribbon Collection ที่เว็บไม่ระบุ จึงประเมินเอง</p>
+<p>โซนนินเทนโดปกติต้องมีบัตรกำหนดเวลา กดรับในแอป USJ หลังเข้าสวนแล้ว บัตรนี้เข้าโซนได้แต่ไม่ลัดคิวเครื่องเล่น ช่อง “เวลาบัตร” คือเวลาที่คุณได้จริง</p>
+<p>ข้อมูลส่วนสูงและเครื่องเล่นที่ปิดรวบรวมจาก <a href="https://checklist.com/universal-studios-japan-rides">Checklist</a> และ <a href="https://happyell.co.jp/world/usjwait">Happyell</a> ซึ่งไม่ใช่แหล่งทางการ ตรวจรอบโชว์ เวลาเปิดปิด และสถานะเครื่องเล่นในแอป USJ ก่อนไป</p>
+<p>คะแนนความน่าเล่นมาจากผลโหวตใน <a href="https://ranking.net/rankings/best-usj-attractions">ranking.net</a> ส่วนรายการที่ไม่พบผลโหวตเป็นการประเมินเองและเขียนกำกับไว้ ระดับความหวาดเสียวมาจาก <a href="https://happyell.co.jp/world/usjattraction/">Happyell</a> คนในคิวหนึ่งตัวแทนเวลารอราว 2 นาที ไม่ใช่จำนวนคนจริง</p>
+<p>เครื่องเล่นที่ลองเล่นได้เป็นฉบับย่อที่สร้างขึ้นเองให้พอเห็นแนว ราง ฉาก และความเร็วไม่ตรงกับของจริง</p>
+<p>ที่จอดรถ ทางเดินราว 770 เมตร และจุดตรวจมาจากแผนที่จริง ตำแหน่งช่องจอดและรถเป็นการจำลอง ค่าจอดและเวลาเปิดเปลี่ยนตามวัน ให้ดูที่เว็บ USJ</p>
+<p>ตำแหน่งอาคารและทางเดินมาจาก © <a href="https://www.openstreetmap.org/copyright">ผู้ร่วมสร้าง OpenStreetMap</a> หน้าตาอาคาร ต้นไม้ ป้าย ผู้คน และความสูงส่วนใหญ่เป็นการจำลอง ด้านในเครื่องเล่นไม่มีให้เดินเข้า หน้านี้ไม่เกี่ยวข้องกับ Universal Studios Japan</p>
+</div></div></section>
+<script src="data.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="rides.js"></script>
+<script src="stats.js"></script>
+<script src="pass.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body></html>

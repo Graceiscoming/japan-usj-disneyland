@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>เที่ยวสวนสนุกญี่ปุ่น เลือกสถานที่</title>
+<meta name="description" content="เลือกวางแผนและเดินเที่ยวแบบ 3 มิติ ที่ Universal Studios Japan หรือ Tokyo Disneyland">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=Anuphan:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e2030);--ink:light-dark(#10283a,#eef7fc);--mute:light-dark(#486274,#a9c3d3)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr;background:var(--bg);color:var(--ink);font:16px/1.55 Anuphan,"Noto Sans Thai","Leelawadee UI",sans-serif}
+header{padding:20px clamp(16px,3vw,40px) 18px}
+h1,h2{font-family:Mitr,Anuphan,sans-serif;font-weight:600;line-height:1.25;margin:0;text-wrap:balance}
+h1{font-size:clamp(25px,3vw,34px)}
+p{margin:0}header p{color:var(--mute)}
+main{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.park{position:relative;display:flex;flex-direction:column;min-height:380px;overflow:hidden;color:#fff;background:var(--c)}
+.park img{flex:1 1 0;min-height:0;width:100%;object-fit:cover;transform-origin:bottom;transition:transform .5s ease-out}
+.park:hover img,.park:focus-within img{transform:scale(1.03)}
+.txt{background:var(--c);padding:20px clamp(16px,3vw,40px) calc(22px + env(safe-area-inset-bottom))}
+h2{font-size:clamp(23px,2.5vw,32px)}
+.txt p{max-width:52ch;margin-top:4px}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.go a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:8px;border:1px solid #ffffff99;color:#fff;font-weight:600;text-decoration:none}
+.go .enter{background:#fff;border-color:#fff;color:var(--c)}
+/* the whole picture opens the park; the PDF link stays clickable above it */
+.go .enter::after{content:"";position:absolute;inset:0}
+.go .pdf{position:relative;z-index:1}.go .pdf:hover{background:#ffffff26}
+a:focus-visible{outline:3px solid #ffd24a;outline-offset:3px}
+@media(max-width:760px){main{grid-template-columns:1fr}.park{min-height:0}.park img{flex:none;height:22vh;min-height:150px}}
+@media(prefers-reduced-motion:reduce){.park img{transition:none}.park:hover img,.park:focus-within img{transform:none}}
+</style>
+</head>
+<body>
+<header><h1>วันนี้จะเที่ยวที่ไหน</h1><p>เลือกสวนสนุก แล้วเข้าไปวางแผนและลองเดินในโมเดล 3 มิติ</p></header>
+<main>
+  <section class="park" style="--c:#0b4a78">
+    <img src="images/usj.jpg" alt="โมเดล 3 มิติของ Universal Studios Japan">
+    <div class="txt">
+      <h2>Universal Studios Japan</h2>
+      <p>โอซาก้า · จัดลำดับเครื่องเล่น ดูคิว เทียบ Express Pass และเล่นมินิเกม</p>
+      <div class="go"><a class="enter" href="usj/index.html">เข้า USJ</a><a class="pdf" href="usj/plan.pdf">แผน PDF 30 ธ.ค. 2026</a></div>
+    </div>
+  </section>
+  <section class="park" style="--c:#9c2354">
+    <img src="images/disney.jpg" alt="โมเดล 3 มิติของ Tokyo Disneyland">
+    <div class="txt">
+      <h2>Tokyo Disneyland</h2>
+      <p>โตเกียว · จัดแผนทั้งวัน ดูกระดานคิว พาเหรด DPA และเล่นมินิเกม</p>
+      <div class="go"><a class="enter" href="disney/index.html">เข้า Disneyland</a><a class="pdf" href="disney/plan.pdf">แผน PDF 2 ม.ค. 2027</a></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>
