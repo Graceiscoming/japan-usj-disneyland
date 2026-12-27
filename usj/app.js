@@ -179,8 +179,7 @@ function boot(saved){
   refresh(true);if(!saved?.sel&&S.mode!=='manual')refresh();
   try{view=window.makeModel({D,R,Z,GATE,FOOD,by,adj,reach,snap,metres,path,near,queue,can,toggle,hm,dur,visited,get S(){return S},get plan(){return plan}});view.route()}catch(e){console.error(e);$('say').textContent='เครื่องนี้แสดงโมเดล 3 มิติไม่ได้ แต่ยังใช้แผนได้ตามปกติ';$('walk').hidden=true;document.querySelector('.tools').hidden=true}
 }
-const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
-if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+boot();
 }
 
 RideStats.mount(document.getElementById('board'));

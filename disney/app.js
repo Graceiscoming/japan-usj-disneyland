@@ -127,5 +127,5 @@ function show(t){tab=t;for(const k of ['plan','pass','queue','facts']){$('tab-'+
 for(const k of ['plan','pass','queue','facts'])$('tab-'+k).onclick=()=>show(k);$('tabs').onkeydown=e=>{const l=['plan','pass','queue','facts'],d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){const n=l[(l.indexOf(tab)+d+4)%4];show(n);$('tab-'+n).focus()}};
 function boot(){plan();onClock(S.clock);setTimeout(()=>{try{if(!window.THREE||!THREE.OrbitControls)throw new Error('no three');const g=window.makeGrid(C);g.finish();PK=window.makePark(C,g,{S,info,here,next:()=>S.order[0],clock:onClock});PK.route(res);$('load').remove();window.__tdl.PK=PK;window.__tdl.G=g}catch(e){console.error(e);$('load').textContent='เปิดฉาก 3 มิติไม่ได้ในเบราว์เซอร์นี้ ตัววางแผนและกระดานคิวยังใช้ได้'}},60)}
 window.__tdl={C,S,play,info,plan,change,show,setT,get game(){return G0},get res(){return res}};
-const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>S);if(hot&&hot.ready)hot.ready(d=>{pick(d);boot()});else boot();
+boot();
 })();
